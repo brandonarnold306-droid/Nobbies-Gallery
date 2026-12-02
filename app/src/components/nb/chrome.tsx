@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
 import { EMAIL, PHONE_MAIN, PHONE_SECOND, SOCIAL, waLink } from "../../data/site";
 import { Cta, useEnquiry } from "./enquiry";
 import { ArrowRight, ArrowUp, ArrowUpRight, Facebook, Instagram, Pinterest, WhatsApp } from "./icons";
@@ -23,19 +23,8 @@ const LINKS = [
   { l: "Contact", h: "/#contact" },
 ];
 
-/** Mobile menu, in the order the sections appear on the page. */
-const MENU = [
-  { l: "Home", h: "/#top" },
-  { l: "About", h: "/#about" },
-  { l: "Services", h: "/#services" },
-  { l: "Work", h: "/#work" },
-  { l: "Highlights", h: "/#results" },
-  { l: "Process", h: "/#process" },
-  { l: "Pricing", h: "/#pricing" },
-  { l: "FAQ", h: "/#faq" },
-  { l: "Reviews", h: "/#reviews" },
-  { l: "Contact", h: "/#contact" },
-];
+/** Mobile menu: the same four links as the desktop bar. */
+const MENU = LINKS;
 
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
@@ -58,6 +47,21 @@ export function Nav() {
       window.removeEventListener("keydown", onKey);
     };
   }, [menu]);
+
+  const go = (e: MouseEvent<HTMLAnchorElement>, h: string) => {
+    const id = h.split("#")[1];
+    const el = id && window.location.pathname === "/" ? document.getElementById(id) : null;
+    // Unlock page scrolling first, otherwise the browser cannot jump to the section.
+    document.documentElement.style.overflow = "";
+    setMenu(false);
+    if (el) {
+      e.preventDefault();
+      requestAnimationFrame(() => {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.history.replaceState(null, "", h);
+      });
+    }
+  };
 
   return (
     <>
@@ -90,7 +94,7 @@ export function Nav() {
       <div id="mobile-menu" className={`menu${menu ? " open" : ""}`} aria-hidden={!menu} inert={!menu}>
         <nav className="c menu-links" aria-label="Menu">
           {MENU.map((x, i) => (
-            <a key={x.l} href={x.h} style={{ ["--i" as string]: i }} onClick={() => setMenu(false)}>
+            <a key={x.l} href={x.h} style={{ ["--i" as string]: i }} onClick={(e) => go(e, x.h)}>
               <small>{String(i + 1).padStart(2, "0")}</small>
               {x.l}
             </a>
